@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing Table</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#06080f;min-height:100vh;font-family:'Inter',sans-serif;padding:60px 30px;color:#fff}
+  .header{text-align:center;margin-bottom:50px}
+  h1{font-size:2.5rem;font-weight:700;letter-spacing:-0.03em;margin-bottom:10px}
+  .sub{color:rgba(255,255,255,0.4);font-size:0.9rem}
+  .toggle{display:flex;align-items:center;justify-content:center;gap:14px;margin:30px 0}
+  .toggle-label{font-size:0.85rem;color:rgba(255,255,255,0.5)}
+  .toggle-label.active{color:#fff;font-weight:600}
+  .switch{width:52px;height:28px;background:rgba(255,255,255,0.1);border-radius:14px;cursor:pointer;position:relative;transition:background 0.3s;border:1px solid rgba(255,255,255,0.1)}
+  .switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform 0.3s}
+  .switch.annual::after{transform:translateX(24px)}
+  .switch.annual{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+  .badge{background:linear-gradient(135deg,#34d399,#059669);color:#fff;font-size:0.65rem;font-weight:600;padding:3px 8px;border-radius:20px;letter-spacing:0.05em}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:960px;margin:0 auto}
+  .plan{border-radius:24px;padding:32px;border:1px solid rgba(255,255,255,0.07);transition:transform 0.3s,box-shadow 0.3s;position:relative;overflow:hidden}
+  .plan::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.3s;pointer-events:none}
+  .plan:hover{transform:translateY(-6px)}
+  .plan.featured{border-color:rgba(99,102,241,0.4);background:linear-gradient(135deg,rgba(99,102,241,0.1),rgba(139,92,246,0.05))}
+  .plan.featured:hover{box-shadow:0 20px 60px rgba(99,102,241,0.3)}
+  .plan:not(.featured):hover{box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+  .featured-badge{position:absolute;top:20px;right:20px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-size:0.65rem;font-weight:600;padding:4px 12px;border-radius:20px}
+  .plan-name{font-size:0.8rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:16px}
+  .plan-name.featured{color:#818cf8}
+  .price{font-size:3.5rem;font-weight:800;letter-spacing:-0.03em;line-height:1}
+  .price sup{font-size:1.5rem;vertical-align:top;margin-top:10px;font-weight:400}
+  .price sub{font-size:0.9rem;font-weight:400;color:rgba(255,255,255,0.4)}
+  .plan-desc{color:rgba(255,255,255,0.4);font-size:0.8rem;margin:12px 0 24px;line-height:1.6}
+  .divider{height:1px;background:rgba(255,255,255,0.06);margin-bottom:24px}
+  .features{display:flex;flex-direction:column;gap:12px;margin-bottom:32px}
+  .feat{display:flex;align-items:center;gap:10px;font-size:0.85rem;color:rgba(255,255,255,0.7)}
+  .feat.off{color:rgba(255,255,255,0.2);text-decoration:line-through}
+  .feat-icon{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;flex-shrink:0}
+  .feat-icon.yes{background:rgba(52,211,153,0.15);color:#34d399}
+  .feat-icon.no{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.2)}
+  .plan-btn{width:100%;padding:14px;border-radius:12px;font-family:'Inter';font-weight:600;font-size:0.9rem;cursor:pointer;transition:all 0.3s;border:none;letter-spacing:0.02em}
+  .plan-btn.primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+  .plan-btn.primary:hover{box-shadow:0 8px 24px rgba(99,102,241,0.4);transform:translateY(-1px)}
+  .plan-btn.secondary{background:rgba(255,255,255,0.05);color:#fff;border:1px solid rgba(255,255,255,0.1)}
+  .plan-btn.secondary:hover{background:rgba(255,255,255,0.1)}
+  .cta{text-align:center;margin-top:40px;color:rgba(255,255,255,0.3);font-size:0.8rem}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Simple, transparent pricing</h1>
+  <div class="sub">Choose the plan that works for you. Upgrade or downgrade at any time.</div>
+  <div class="toggle">
+    <span class="toggle-label active" id="ml">Monthly</span>
+    <div class="switch" id="sw" onclick="toggleBilling()"></div>
+    <span class="toggle-label" id="al">Annual</span>
+    <span class="badge">Save 20%</span>
+  </div>
+</div>
+
+<div class="cards" id="cards"></div>
+<div class="cta">All plans include 14-day free trial · No credit card required</div>
+
+<script>
+let annual = false;
+const plans = [
+  {
+    name:'Starter', color:'', monthly:9, annual:7,
+    desc:'Perfect for individuals and small side projects.',
+    features:[
+      {text:'5 Projects',ok:true},{text:'10GB Storage',ok:true},{text:'Basic Analytics',ok:true},
+      {text:'Email Support',ok:true},{text:'Team Collaboration',ok:false},{text:'Custom Domains',ok:false},{text:'API Access',ok:false}
+    ],
+    featured:false, btnText:'Get Started', btnClass:'secondary'
+  },
+  {
+    name:'Pro', color:'featured', monthly:29, annual:23,
+    desc:'For growing teams shipping ambitious products.',
+    features:[
+      {text:'Unlimited Projects',ok:true},{text:'100GB Storage',ok:true},{text:'Advanced Analytics',ok:true},
+      {text:'Priority Support',ok:true},{text:'Team Collaboration',ok:true},{text:'Custom Domains',ok:true},{text:'API Access',ok:false}
+    ],
+    featured:true, btnText:'Start Free Trial', btnClass:'primary'
+  },
+  {
+    name:'Enterprise', color:'', monthly:79, annual:63,
+    desc:'For large teams with enterprise-grade needs.',
+    features:[
+      {text:'Unlimited Projects',ok:true},{text:'1TB Storage',ok:true},{text:'Custom Analytics',ok:true},
+      {text:'24/7 Dedicated Support',ok:true},{text:'Team Collaboration',ok:true},{text:'Custom Domains',ok:true},{text:'Full API Access',ok:true}
+    ],
+    featured:false, btnText:'Contact Sales', btnClass:'secondary'
+  }
+];
+
+function render() {
+  const cards = document.getElementById('cards');
+  cards.innerHTML = plans.map(p => `
+    <div class="plan ${p.featured?'featured':''}">
+      ${p.featured?'<div class="featured-badge">Most Popular</div>':''}
+      <div class="plan-name ${p.featured?'featured':''}">${p.name}</div>
+      <div class="price">
+        <sup>$</sup>${annual?p.annual:p.monthly}<sub>/mo</sub>
+      </div>
+      <div class="plan-desc">${p.desc}</div>
+      <div class="divider"></div>
+      <div class="features">
+        ${p.features.map(f=>`
+          <div class="feat ${f.ok?'':'off'}">
+            <div class="feat-icon ${f.ok?'yes':'no'}">${f.ok?'✓':'×'}</div>
+            ${f.text}
+          </div>`).join('')}
+      </div>
+      <button class="plan-btn ${p.btnClass}">${p.btnText}</button>
+    </div>`).join('');
+}
+
+function toggleBilling() {
+  annual = !annual;
+  document.getElementById('sw').classList.toggle('annual',annual);
+  document.getElementById('ml').classList.toggle('active',!annual);
+  document.getElementById('al').classList.toggle('active',annual);
+  render();
+}
+render();
+</script>
+</body>
+</html>
